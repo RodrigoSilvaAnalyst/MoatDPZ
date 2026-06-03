@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Domino's Pizza (DPZ) — Análise do Moat | Análise Fundamental</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --dpz-red:#E31837;--dpz-blue:#1196DB;--dpz-blue-deep:#006491;--dpz-dark:#0B0F14;
+    --dpz-panel:#121821;--dpz-panel-2:#1A222C;--dpz-border:#28333F;
+    --dpz-text:#EAF1F6;--dpz-muted:#8FA0AE;--dpz-green:#27C28A;--dpz-orange:#FF8A00;--dpz-purple:#A855F7;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;background:radial-gradient(ellipse at top,#0F1722 0%,var(--dpz-dark) 60%);color:var(--dpz-text);line-height:1.55;overflow-x:hidden;min-height:100vh}
+  body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle at 20% 20%,rgba(17,150,219,0.09),transparent 40%),radial-gradient(circle at 80% 70%,rgba(227,24,55,0.08),transparent 40%);pointer-events:none;z-index:0;animation:bgDrift 18s ease-in-out infinite alternate}
+  @keyframes bgDrift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-3%,2%) scale(1.05)}}
+  .container{max-width:1280px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+
+  .analyst-badges{position:fixed;top:18px;right:18px;z-index:1000;display:flex;align-items:center;gap:10px}
+  .analyst-badge{display:flex;align-items:center;gap:10px;background:rgba(11,15,20,0.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--dpz-border);padding:7px 14px 7px 7px;border-radius:999px;text-decoration:none;color:var(--dpz-text);transition:all 0.3s ease;box-shadow:0 4px 20px rgba(0,0,0,0.4)}
+  .analyst-badge:hover{border-color:var(--dpz-blue);transform:translateY(-2px);box-shadow:0 8px 28px rgba(17,150,219,0.25)}
+  .analyst-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--dpz-blue),var(--dpz-red));display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:0.82rem;letter-spacing:-0.02em}
+  .analyst-info{font-size:0.78rem;line-height:1.25}
+  .analyst-label{color:var(--dpz-muted);font-size:0.62rem;text-transform:uppercase;letter-spacing:0.1em;font-weight:600}
+  .analyst-name{color:var(--dpz-text);font-weight:700;font-size:0.85rem}
+  .linkedin-icon{width:16px;height:16px;color:var(--dpz-blue);margin-left:2px;flex-shrink:0}
+  @media(max-width:600px){.analyst-badges{top:12px;right:12px;gap:8px}.analyst-badge{padding:6px 10px 6px 6px}.analyst-info{display:none}}
+
+  .hero{min-height:88vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:80px 24px 60px;position:relative}
+  .castle-wrap{width:200px;height:160px;margin-bottom:24px;position:relative;animation:float 4s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  .castle-wrap svg{width:100%;height:100%;filter:drop-shadow(0 0 30px rgba(17,150,219,0.4))}
+  .moat-ring{position:absolute;inset:auto -20px -10px -20px;height:30px;background:linear-gradient(90deg,transparent,rgba(17,150,219,0.45),transparent);border-radius:50%;filter:blur(6px);animation:waterFlow 3s ease-in-out infinite}
+  @keyframes waterFlow{0%,100%{transform:scaleX(1) translateX(0)}50%{transform:scaleX(1.05) translateX(-3px)}}
+  .hero h1{font-size:clamp(2rem,5vw,4.2rem);font-weight:900;letter-spacing:-0.02em;background:linear-gradient(135deg,var(--dpz-blue) 0%,#7FD0F5 45%,var(--dpz-red) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:16px;opacity:0;transform:translateY(20px);animation:fadeUp 0.9s ease-out 0.2s forwards}
+  .hero .ticker{display:inline-flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center;background:rgba(17,150,219,0.1);border:1px solid rgba(17,150,219,0.3);padding:8px 20px;border-radius:999px;font-weight:600;color:#7FD0F5;margin-bottom:24px;opacity:0;transform:translateY(20px);animation:fadeUp 0.9s ease-out 0.4s forwards}
+  .hero .subtitle{color:var(--dpz-muted);max-width:780px;font-size:1.1rem;opacity:0;transform:translateY(20px);animation:fadeUp 0.9s ease-out 0.6s forwards}
+  .hero-badge{display:inline-block;padding:4px 12px;border-radius:6px;background:var(--dpz-red);color:white;font-size:0.75rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:18px;opacity:0;animation:fadeUp 0.9s ease-out forwards}
+  @keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+  .scroll-indicator{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);color:var(--dpz-muted);font-size:0.85rem;animation:bounce 2s infinite}
+  @keyframes bounce{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
+
+  section{padding:80px 0;position:relative}
+  .section-tag{display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(227,24,55,0.15);color:#FF6B81;font-size:0.78rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:14px}
+  .section-title{font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:800;letter-spacing:-0.02em;margin-bottom:14px}
+  .section-title .accent{color:var(--dpz-blue)}
+  .section-sub{color:var(--dpz-muted);max-width:800px;margin-bottom:48px;font-size:1.05rem}
+
+  .rating-layout{display:grid;grid-template-columns:1fr 1.2fr;gap:40px;align-items:center}
+  @media(max-width:900px){.rating-layout{grid-template-columns:1fr}}
+  .gauge-card{background:linear-gradient(135deg,var(--dpz-panel) 0%,var(--dpz-panel-2) 100%);border:1px solid var(--dpz-border);border-radius:20px;padding:36px;text-align:center}
+  .gauge-track{position:relative;width:240px;height:120px;margin:0 auto 24px}
+  .gauge-track svg{width:100%;height:100%}
+  .gauge-bg{stroke:rgba(255,255,255,0.08);stroke-width:18;fill:none}
+  .gauge-fill{stroke:url(#gaugeGrad);stroke-width:18;fill:none;stroke-linecap:round;stroke-dasharray:314;stroke-dashoffset:314;transition:stroke-dashoffset 2s cubic-bezier(0.4,0,0.2,1)}
+  .gauge-fill.animated{stroke-dashoffset:14}
+  .gauge-rating{font-size:2.4rem;font-weight:900;background:linear-gradient(135deg,var(--dpz-blue),var(--dpz-red));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
+  .gauge-source{color:var(--dpz-muted);font-size:0.85rem}
+  .gauge-labels{display:flex;justify-content:space-between;margin-top:-32px;padding:0 14px;font-size:0.7rem;color:var(--dpz-muted);text-transform:uppercase;letter-spacing:0.06em}
+  .rating-info h3{font-size:1.4rem;margin-bottom:14px}
+  .rating-info p{color:var(--dpz-muted);margin-bottom:14px}
+  .rating-info ul{list-style:none;padding:0;margin-top:18px}
+  .rating-info li{padding:10px 0 10px 26px;border-bottom:1px solid var(--dpz-border);position:relative;font-size:0.92rem}
+  .rating-info li::before{content:'✓';position:absolute;left:0;top:10px;color:var(--dpz-green);font-weight:900}
+  .rating-info li:last-child{border-bottom:none}
+
+  .roic-layout{display:grid;grid-template-columns:1.1fr 1fr;gap:30px;align-items:stretch}
+  @media(max-width:900px){.roic-layout{grid-template-columns:1fr}}
+  .chart-container{background:var(--dpz-panel);border:1px solid var(--dpz-border);padding:28px;border-radius:18px;display:flex;flex-direction:column}
+  .chart-canvas-box{position:relative;height:340px;width:100%}
+  .roic-callout{background:linear-gradient(135deg,rgba(39,194,138,0.08),rgba(39,194,138,0.02));border:1px solid rgba(39,194,138,0.3);border-radius:18px;padding:30px;display:flex;flex-direction:column;justify-content:center}
+  .roic-callout .spread-label{font-size:0.78rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--dpz-green);font-weight:700;margin-bottom:8px}
+  .roic-callout .spread-value{font-size:4.5rem;font-weight:900;color:var(--dpz-green);line-height:1;margin-bottom:8px;letter-spacing:-0.04em}
+  .roic-callout .spread-desc{color:var(--dpz-text);font-size:0.95rem;margin-bottom:14px}
+  .roic-callout .spread-meta{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+  .spread-meta div{padding:14px;background:rgba(0,0,0,0.25);border-radius:10px}
+  .spread-meta .l{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--dpz-muted);margin-bottom:4px}
+  .spread-meta .v{font-size:1.5rem;font-weight:800;color:var(--dpz-blue)}
+
+  .pillars-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px}
+  .pillar{background:linear-gradient(135deg,var(--dpz-panel) 0%,var(--dpz-panel-2) 100%);border:1px solid var(--dpz-border);border-radius:18px;padding:28px;position:relative;overflow:hidden;transition:all 0.4s ease}
+  .pillar::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--p-color,var(--dpz-blue)),var(--dpz-red));transform:scaleX(0);transform-origin:left;transition:transform 0.6s ease}
+  .pillar:hover{transform:translateY(-6px);border-color:var(--p-color,var(--dpz-blue))}
+  .pillar:hover::before{transform:scaleX(1)}
+  .pillar-num{font-size:0.78rem;color:var(--dpz-muted);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:6px}
+  .pillar-icon{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--p-color,var(--dpz-blue));color:#fff;font-size:1.6rem;margin:8px 0 16px}
+  .pillar h3{font-size:1.2rem;margin-bottom:10px;font-weight:800}
+  .pillar p{color:var(--dpz-muted);font-size:0.92rem;margin-bottom:14px;line-height:1.6}
+  .pillar-metrics{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .pillar-metric{flex:1;min-width:120px;padding:10px 12px;background:rgba(0,0,0,0.25);border-radius:10px}
+  .pillar-metric .l{font-size:0.65rem;color:var(--dpz-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:2px}
+  .pillar-metric .v{font-size:1.1rem;font-weight:800;color:var(--p-color,var(--dpz-blue))}
+
+  .fortress-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+  .fortress-card{background:var(--dpz-panel);border:1px solid var(--dpz-border);border-radius:14px;padding:22px;text-align:center;transition:all 0.3s ease;position:relative;overflow:hidden}
+  .fortress-card:hover{transform:translateY(-4px);border-color:var(--dpz-blue);background:var(--dpz-panel-2)}
+  .fortress-card .num{font-size:2.4rem;font-weight:900;background:linear-gradient(135deg,var(--dpz-blue),var(--dpz-red));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;line-height:1.1;margin-bottom:6px}
+  .fortress-card .num .unit{font-size:1.1rem;color:var(--dpz-blue);-webkit-text-fill-color:var(--dpz-blue)}
+  .fortress-card .lbl{font-size:0.82rem;color:var(--dpz-text);font-weight:600;margin-bottom:4px}
+  .fortress-card .sub{font-size:0.72rem;color:var(--dpz-muted)}
+
+  .timeline{position:relative;padding:30px 0}
+  .timeline::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,transparent,var(--dpz-blue) 20%,var(--dpz-red) 80%,transparent);transform:translateX(-1px)}
+  @media(max-width:768px){.timeline::before{left:20px}}
+  .timeline-item{display:grid;grid-template-columns:1fr auto 1fr;gap:24px;align-items:center;margin-bottom:30px}
+  @media(max-width:768px){.timeline-item{grid-template-columns:50px 1fr;gap:16px}.timeline-content-right{grid-column:2}.timeline-content-left{grid-column:2;text-align:left !important}}
+  .timeline-content{background:var(--dpz-panel);border:1px solid var(--dpz-border);border-radius:14px;padding:20px;transition:all 0.3s ease}
+  .timeline-content:hover{border-color:var(--dpz-blue);transform:translateY(-2px)}
+  .timeline-content h4{font-size:1.05rem;margin-bottom:6px;color:var(--dpz-blue)}
+  .timeline-content p{font-size:0.9rem;color:var(--dpz-muted)}
+  .timeline-dot{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--dpz-blue),var(--dpz-red));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:0.9rem;box-shadow:0 0 20px rgba(17,150,219,0.4);z-index:1}
+  .timeline-content-left{text-align:right}
+
+  .risks-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+  .risk-card{background:linear-gradient(135deg,rgba(255,107,107,0.06),var(--dpz-panel));border:1px solid rgba(255,107,107,0.2);border-left:4px solid #FF6B6B;border-radius:14px;padding:22px;transition:all 0.3s ease}
+  .risk-card:hover{border-left-color:var(--dpz-red);transform:translateY(-3px)}
+  .risk-card h4{font-size:1rem;margin-bottom:8px;color:#FF8A7C;display:flex;align-items:center;gap:8px}
+  .risk-card h4 .level{margin-left:auto;font-size:0.7rem;padding:2px 8px;border-radius:6px;background:rgba(255,107,107,0.15);color:#FF6B6B;font-weight:700;text-transform:uppercase;letter-spacing:0.05em}
+  .risk-card p{font-size:0.88rem;color:var(--dpz-muted);line-height:1.55}
+
+  .conclusion-banner{background:linear-gradient(135deg,rgba(227,24,55,0.15),rgba(17,150,219,0.1));border:1px solid rgba(17,150,219,0.3);border-radius:20px;padding:36px;text-align:center}
+  .conclusion-banner h3{font-size:clamp(1.4rem,2.6vw,2rem);margin-bottom:12px;background:linear-gradient(135deg,var(--dpz-blue),var(--dpz-red));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .conclusion-banner p{color:var(--dpz-text);font-size:1.05rem;max-width:800px;margin:0 auto}
+  .verdict-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:24px}
+  .verdict-card{background:rgba(0,0,0,0.3);border-radius:12px;padding:18px}
+  .verdict-card .l{font-size:0.7rem;color:var(--dpz-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px}
+  .verdict-card .v{font-size:1.3rem;font-weight:800;color:var(--dpz-blue)}
+
+  footer{margin-top:60px;padding:40px 0;border-top:1px solid var(--dpz-border);text-align:center;color:var(--dpz-muted);font-size:0.85rem}
+  footer a{color:var(--dpz-blue);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+  .reveal{opacity:0;transform:translateY(30px);transition:opacity 0.8s ease,transform 0.8s ease}
+  .reveal.visible{opacity:1;transform:translateY(0)}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+  .pulse{animation:pulse 2.5s ease-in-out infinite}
+</style>
+</head>
+<body>
+
+<div class="analyst-badges">
+  <a class="analyst-badge" href="https://www.linkedin.com/in/rodrigo-silva-92a402334/" target="_blank" rel="noopener">
+    <div class="analyst-avatar">RS</div>
+    <div class="analyst-info"><div class="analyst-label">Analista</div><div class="analyst-name">Rodrigo Silva</div></div>
+    <svg class="linkedin-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.79M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68 1.69 1.69 0 0 0-1.68-1.69 1.69 1.69 0 0 0-1.69 1.69 1.68 1.68 0 0 0 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+  </a>
+  <a class="analyst-badge" href="https://www.linkedin.com/company/asclub/?viewAsMember=true" target="_blank" rel="noopener">
+    <div class="analyst-avatar">AS</div>
+    <div class="analyst-info"><div class="analyst-label">Comunidade</div><div class="analyst-name">ASCLUB</div></div>
+    <svg class="linkedin-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.79M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68 1.69 1.69 0 0 0-1.68-1.69 1.69 1.69 0 0 0-1.69 1.69 1.68 1.68 0 0 0 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+  </a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <span class="hero-badge pulse">Análise Fundamental · NYSE: DPZ · Moat</span>
+  <div class="castle-wrap">
+    <svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="castleGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#1196DB"/><stop offset="100%" stop-color="#E31837"/></linearGradient></defs>
+      <rect x="20" y="60" width="20" height="80" fill="url(#castleGrad)"/>
+      <rect x="55" y="40" width="20" height="100" fill="url(#castleGrad)"/>
+      <rect x="90" y="20" width="20" height="120" fill="url(#castleGrad)"/>
+      <rect x="125" y="40" width="20" height="100" fill="url(#castleGrad)"/>
+      <rect x="160" y="60" width="20" height="80" fill="url(#castleGrad)"/>
+      <rect x="92" y="14" width="5" height="8" fill="#1196DB"/>
+      <rect x="100" y="14" width="5" height="8" fill="#1196DB"/>
+      <rect x="108" y="14" width="5" height="8" fill="#1196DB"/>
+      <path d="M92,140 L92,115 Q100,108 108,115 L108,140 Z" fill="#0E1116"/>
+      <rect x="0" y="140" width="200" height="20" fill="#1A222C"/>
+    </svg>
+    <div class="moat-ring"></div>
+  </div>
+  <h1>O Moat da<br>Domino's Pizza</h1>
+  <span class="ticker">
+    <span style="width:8px;height:8px;border-radius:50%;background:var(--dpz-green);box-shadow:0 0 8px var(--dpz-green)"></span>
+    Wide Moat (Morningstar) · ROIC ~40% vs WACC ~8% · Líder global de pizza
+  </span>
+  <p class="subtitle">O moat é o conjunto de vantagens competitivas que protege os retornos do capital ao longo do tempo. Esta análise decompõe as fontes do fosso da Domino's, mede a sua durabilidade e identifica o que o pode corroer. A grande questão: depois de os agregadores acabarem com o monopólio da entrega, o que sobra do fosso?</p>
+  <div class="scroll-indicator">↓ Scroll</div>
+</section>
+
+<!-- 1. RATING -->
+<section>
+  <div class="container">
+    <span class="section-tag">01 · Classificação</span>
+    <h2 class="section-title">Wide Moat, <span class="accent">a categoria máxima</span></h2>
+    <p class="section-sub">A Morningstar classifica o moat em três níveis: None, Narrow e Wide. A Domino's está no topo, com Wide Moat, sustentado pela vantagem de custos da supply chain integrada, pela liderança digital, pela economia unitária robusta e por ganhos consistentes de quota. A leitura de Wide reconhece que estes retornos têm elevada probabilidade de durar mais de duas décadas.</p>
+
+    <div class="rating-layout">
+      <div class="gauge-card reveal">
+        <div class="gauge-track">
+          <svg viewBox="0 0 200 110">
+            <defs><linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#FF6B6B"/><stop offset="50%" stop-color="#1196DB"/><stop offset="100%" stop-color="#27C28A"/></linearGradient></defs>
+            <path class="gauge-bg" d="M 20 100 A 80 80 0 0 1 180 100"/>
+            <path class="gauge-fill" id="gaugeFill" d="M 20 100 A 80 80 0 0 1 180 100"/>
+          </svg>
+        </div>
+        <div class="gauge-labels"><span>None</span><span>Narrow</span><span>Wide</span></div>
+        <div class="gauge-rating">WIDE MOAT</div>
+        <div class="gauge-source">Atribuição Morningstar · FVE $415</div>
+      </div>
+
+      <div class="rating-info reveal">
+        <h3>Porque merece Wide Moat?</h3>
+        <p>Para atribuir Wide Moat, a Morningstar exige elevada probabilidade de o retorno se manter acima do custo de capital durante mais de 20 anos. A Domino's reúne várias fontes de vantagem que sustentam essa confiança.</p>
+        <ul>
+          <li>Vantagem de custos clara via cadeia de abastecimento verticalmente integrada</li>
+          <li>Marca número 1 mundial em vendas de pizza, com quota a crescer há cinco anos</li>
+          <li>Liderança digital e dados de mais de 85% das vendas norte-americanas</li>
+          <li>Economia unitária robusta que torna a unidade atrativa para o franqueado</li>
+          <li>Fator a vigiar: os agregadores reduzem parte da vantagem histórica de entrega, sem anular o fosso de custos</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. ROIC vs WACC -->
+<section>
+  <div class="container">
+    <span class="section-tag">02 · A Prova Quantitativa</span>
+    <h2 class="section-title">ROIC muito acima do <span class="accent">custo de capital</span></h2>
+    <p class="section-sub">O teste mais rigoroso de um moat: o retorno sobre o capital investido (ROIC) supera, de forma sustentada, o custo médio ponderado do capital (WACC). Na Domino's, o modelo asset-light produz um dos ROIC mais altos do setor de restauração. A magnitude exata varia com a metodologia (a base de capital é pequena), mas a conclusão é robusta: o spread é largo.</p>
+
+    <div class="roic-layout">
+      <div class="chart-container reveal">
+        <div class="chart-canvas-box"><canvas id="roicChart"></canvas></div>
+      </div>
+
+      <div class="roic-callout reveal">
+        <div class="spread-label">Spread ROIC – WACC</div>
+        <div class="spread-value">+32 <span style="font-size:1.6rem">pp</span></div>
+        <div class="spread-desc">A Domino's gera retorno sobre o capital largamente acima do que custa financiá-lo. Mantido ao longo de mais de uma década, este diferencial é a manifestação numérica do moat. Importa relativizar: a base de capital é tão pequena que o número absoluto é menos relevante do que a sua persistência.</div>
+        <div class="spread-meta">
+          <div><div class="l">ROIC TTM (aprox.)</div><div class="v">~40%</div></div>
+          <div><div class="l">WACC estimado</div><div class="v">~8%</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. PILARES -->
+<section>
+  <div class="container">
+    <span class="section-tag">03 · As Fontes do Moat</span>
+    <h2 class="section-title">O fosso, <span class="accent">decomposto</span></h2>
+    <p class="section-sub">A literatura financeira identifica categorias clássicas de vantagem competitiva. Vejamos como a Domino's pontua em cada uma, com a vantagem de custos do supply chain no centro de tudo.</p>
+
+    <div class="pillars-grid">
+      <div class="pillar reveal" style="--p-color:#1196DB">
+        <div class="pillar-num">01 · o principal</div>
+        <div class="pillar-icon">🏭</div>
+        <h3>Vantagem de Custos · Supply Chain</h3>
+        <p>A integração vertical da cadeia de abastecimento é o fosso central. Ao fabricar a massa e distribuir os ingredientes a quase toda a rede dos EUA, a Domino's garante custo, consistência e uma camada de lucro que a concorrência fragmentada não consegue replicar.</p>
+        <div class="pillar-metrics">
+          <div class="pillar-metric"><div class="l">Centros US</div><div class="v">~22</div></div>
+          <div class="pillar-metric"><div class="l">Cobertura</div><div class="v">~99%</div></div>
+        </div>
+      </div>
+
+      <div class="pillar reveal" style="--p-color:#E31837">
+        <div class="pillar-num">02</div>
+        <div class="pillar-icon">★</div>
+        <h3>Ativos Intangíveis · Marca</h3>
+        <p>A Domino's é a maior marca de pizza do mundo por vendas, com mais de 20 mil milhões de dólares em global retail sales e cerca de 20% do mercado global de pizza QSR, posição que tem reforçado de forma consistente nos últimos cinco anos.</p>
+        <div class="pillar-metrics">
+          <div class="pillar-metric"><div class="l">Retail sales</div><div class="v">$20.1B</div></div>
+          <div class="pillar-metric"><div class="l">Quota QSR pizza</div><div class="v">~20%+</div></div>
+        </div>
+      </div>
+
+      <div class="pillar reveal" style="--p-color:#27C28A">
+        <div class="pillar-num">03</div>
+        <div class="pillar-icon">🚚</div>
+        <h3>Vantagem de Custos · Escala &amp; Densidade</h3>
+        <p>A estratégia de fortressing adensa lojas no mesmo território. Mais lojas por área significa entregas mais curtas, custos mais baixos e melhor serviço. Nenhum rival tem a densidade da rede Domino's.</p>
+        <div class="pillar-metrics">
+          <div class="pillar-metric"><div class="l">Lojas globais</div><div class="v">22.142</div></div>
+          <div class="pillar-metric"><div class="l">Mercados</div><div class="v">90+</div></div>
+        </div>
+      </div>
+
+      <div class="pillar reveal" style="--p-color:#A855F7">
+        <div class="pillar-num">04</div>
+        <div class="pillar-icon">📱</div>
+        <h3>Ativos Intangíveis · Tecnologia &amp; Dados</h3>
+        <p>Mais de 85% das vendas nos EUA são digitais. A app própria, a plataforma AnyWare e o programa Domino's Rewards geram dados de comportamento que aumentam a frequência e o ticket médio.</p>
+        <div class="pillar-metrics">
+          <div class="pillar-metric"><div class="l">Mix digital US</div><div class="v">85%+</div></div>
+          <div class="pillar-metric"><div class="l">Loyalty</div><div class="v">Rewards</div></div>
+        </div>
+      </div>
+
+      <div class="pillar reveal" style="--p-color:#FF8A00">
+        <div class="pillar-num">05</div>
+        <div class="pillar-icon">⇄</div>
+        <h3>Custos de Mudança · Franqueado</h3>
+        <p>Para o consumidor, mudar de pizza custa zero. Para o franqueado, o custo é elevado: contratos longos, integração total com o supply chain e sistemas, e uma unidade económica historicamente atrativa que incentiva a renovação.</p>
+        <div class="pillar-metrics">
+          <div class="pillar-metric"><div class="l">% Franchised</div><div class="v">~99%</div></div>
+          <div class="pillar-metric"><div class="l">Internos</div><div class="v">90%+</div></div>
+        </div>
+      </div>
+
+      <div class="pillar reveal" style="--p-color:#1196DB">
+        <div class="pillar-num">+</div>
+        <div class="pillar-icon">🛡</div>
+        <h3>Bónus · Validação Institucional</h3>
+        <p>A Berkshire Hathaway construiu uma posição relevante na Domino's desde o terceiro trimestre de 2024, reforçando-a ao longo de vários trimestres. Não prova o moat, mas sinaliza confiança na durabilidade dos retornos.</p>
+        <div class="pillar-metrics">
+          <div class="pillar-metric"><div class="l">Investidor</div><div class="v">Berkshire</div></div>
+          <div class="pillar-metric"><div class="l">Desde</div><div class="v">Q3 2024</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. FORTALEZA EM NÚMEROS -->
+<section>
+  <div class="container">
+    <span class="section-tag">04 · A Fortaleza em Números</span>
+    <h2 class="section-title">Os indicadores que <span class="accent">confirmam</span> o moat</h2>
+    <p class="section-sub">Nenhuma métrica isolada prova um moat. O conjunto, porém, raramente aparece numa empresa sem vantagens competitivas estruturais.</p>
+
+    <div class="fortress-row">
+      <div class="fortress-card reveal">
+        <div class="num" data-counter="40" data-decimals="0">0<span class="unit">%</span></div>
+        <div class="lbl">ROIC aproximado</div><div class="sub">~32 pp acima do WACC</div>
+      </div>
+      <div class="fortress-card reveal">
+        <div class="num" data-counter="23" data-decimals="0">0<span class="unit">%</span></div>
+        <div class="lbl">Quota QSR pizza (US)</div><div class="sub">Líder · net share gainer 5 anos</div>
+      </div>
+      <div class="fortress-card reveal">
+        <div class="num" data-counter="13" data-decimals="0">0</div>
+        <div class="lbl">Anos a aumentar dividendo</div><div class="sub">Desde 2013, sem cortes</div>
+      </div>
+      <div class="fortress-card reveal">
+        <div class="num" data-counter="20.1" data-decimals="1">0<span class="unit">B</span></div>
+        <div class="lbl">Global retail sales</div><div class="sub">Número 1 mundial</div>
+      </div>
+      <div class="fortress-card reveal">
+        <div class="num" data-counter="22142" data-decimals="0">0</div>
+        <div class="lbl">Lojas globais</div><div class="sub">+776 líquidas em 2025</div>
+      </div>
+      <div class="fortress-card reveal">
+        <div class="num" data-counter="99" data-decimals="0">0<span class="unit">%</span></div>
+        <div class="lbl">Rede franchised</div><div class="sub">Modelo capital-light</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. DURABILIDADE -->
+<section>
+  <div class="container">
+    <span class="section-tag">05 · Durabilidade</span>
+    <h2 class="section-title">Quão <span class="accent">duradouro</span> é o moat?</h2>
+    <p class="section-sub">A pergunta crítica: este fosso resiste uma década? O histórico mostra capacidade de reinvenção, sobretudo a famosa virada de 2010, quando a empresa admitiu publicamente que a pizza era má e reformulou tudo.</p>
+
+    <div class="timeline">
+      <div class="timeline-item reveal">
+        <div class="timeline-content timeline-content-left">
+          <h4>1960 — Fundação</h4>
+          <p>Tom e James Monaghan compram a pizzaria DomiNick's em Ypsilanti, Michigan. Cinco anos depois nasce a marca Domino's, focada em entrega rápida.</p>
+        </div>
+        <div class="timeline-dot">1</div>
+        <div></div>
+      </div>
+      <div class="timeline-item reveal">
+        <div></div>
+        <div class="timeline-dot">2</div>
+        <div class="timeline-content timeline-content-right">
+          <h4>2004 — IPO na NYSE</h4>
+          <p>Entrada em bolsa sob o ticker DPZ. Começa a fase de profissionalização do capital e da expansão internacional via master franchisees.</p>
+        </div>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-content timeline-content-left">
+          <h4>2009-2010 — A Grande Virada</h4>
+          <p>A "Pizza Turnaround": a empresa admite que o produto era fraco, reformula a receita e lança uma campanha de honestidade radical. As vendas disparam e a ação inicia uma das maiores valorizações da década.</p>
+        </div>
+        <div class="timeline-dot">3</div>
+        <div></div>
+      </div>
+      <div class="timeline-item reveal">
+        <div></div>
+        <div class="timeline-dot">4</div>
+        <div class="timeline-content timeline-content-right">
+          <h4>2015 — Revolução Digital</h4>
+          <p>Lançamento da plataforma AnyWare (encomendar por voz, smartwatch, TV). A Domino's posiciona-se como empresa de tecnologia que vende pizza, anos à frente da concorrência.</p>
+        </div>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-content timeline-content-left">
+          <h4>2020 — Boom da Pandemia</h4>
+          <p>O foco histórico em entrega e carryout transforma-se em vantagem absoluta durante os confinamentos. As vendas aceleram enquanto o setor sofre.</p>
+        </div>
+        <div class="timeline-dot">5</div>
+        <div></div>
+      </div>
+      <div class="timeline-item reveal">
+        <div></div>
+        <div class="timeline-dot">6</div>
+        <div class="timeline-content timeline-content-right">
+          <h4>2023 — Abertura aos Agregadores</h4>
+          <p>Parceria com a Uber Eats e relançamento do Domino's Rewards. A entrega deixa de ser exclusiva da app própria. Um teste real à durabilidade do moat de entrega.</p>
+        </div>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-content timeline-content-left">
+          <h4>2024-2028 — Hungry for MORE</h4>
+          <p>Novo plano estratégico, entrada da Berkshire Hathaway no capital e parceria com a DoorDash em 2025. Meta de mais de 1.100 aberturas líquidas por ano e 8.500 lojas nos EUA.</p>
+        </div>
+        <div class="timeline-dot">7</div>
+        <div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. RISCOS -->
+<section>
+  <div class="container">
+    <span class="section-tag">06 · Riscos</span>
+    <h2 class="section-title">O que pode <span class="accent">corroer</span> o moat?</h2>
+    <p class="section-sub">Nenhum fosso é eterno. Aqui ficam os principais vetores de erosão a vigiar, ordenados por probabilidade de impacto.</p>
+
+    <div class="risks-grid">
+      <div class="risk-card reveal">
+        <h4>Disrupção dos agregadores <span class="level">Alto</span></h4>
+        <p>Durante anos, a entrega própria foi um fosso. Com Uber Eats e DoorDash, qualquer pizzaria local passa a ter logística de entrega comparável. A Domino's aderiu aos agregadores para captar procura nova, mas a vantagem estrutural da entrega ficou mais ténue.</p>
+      </div>
+      <div class="risk-card reveal">
+        <h4>Saturação e canibalização nos EUA <span class="level">Médio</span></h4>
+        <p>O fortressing aumenta a densidade, mas chega um ponto em que novas lojas roubam vendas às vizinhas. Manter as 1.100 aberturas anuais sem deteriorar a unidade económica do franqueado é o desafio de execução central.</p>
+      </div>
+      <div class="risk-card reveal">
+        <h4>Concorrência de preço <span class="level">Médio</span></h4>
+        <p>Little Caesars compete agressivamente no preço, Pizza Hut reposiciona-se em valor e os independentes proliferam. A baixa fidelidade do consumidor de pizza obriga a promoções constantes que pressionam margens.</p>
+      </div>
+      <div class="risk-card reveal">
+        <h4>Inflação de queijo e trigo <span class="level">Médio</span></h4>
+        <p>O custo das matérias-primas afeta tanto a margem do supply chain como a rentabilidade do franqueado. Choques prolongados no queijo, no trigo ou na mão de obra apertam toda a cadeia.</p>
+      </div>
+      <div class="risk-card reveal">
+        <h4>Master franchisees internacionais <span class="level">Médio</span></h4>
+        <p>A expansão fora dos EUA depende de parceiros locais cotados, como a Domino's Pizza Enterprises, que em fevereiro de 2025 anunciou o encerramento de 205 lojas deficitárias (172 no Japão). Quando um master franchisee tropeça, o crescimento líquido global sofre.</p>
+      </div>
+      <div class="risk-card reveal">
+        <h4>Mudança de hábitos · GLP-1 <span class="level">Baixo</span></h4>
+        <p>Medicamentos de emagrecimento e maior procura por alimentação saudável podem reduzir o consumo de produtos indulgentes. A pizza é resiliente como categoria de ocasião, mas não imune a uma mudança estrutural de dieta.</p>
+      </div>
+      <div class="risk-card reveal">
+        <h4>Alavancagem limita flexibilidade <span class="level">Baixo</span></h4>
+        <p>A estrutura securitizada permite alavancagem alta, mas reduz a margem de manobra num cenário de fluxos de caixa em queda. É um risco estrutural mais do que iminente, dada a estabilidade histórica do sistema.</p>
+      </div>
+      <div class="risk-card reveal">
+        <h4>Risco geopolítico internacional <span class="level">Especulativo</span></h4>
+        <p>Como marca americana global, a Domino's fica exposta a boicotes e tensões em mercados específicos. O impacto tende a ser localizado, mas recorrente em ciclos de tensão.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. CONCLUSÃO -->
+<section>
+  <div class="container">
+    <div class="conclusion-banner reveal">
+      <h3>Veredicto sobre o Moat</h3>
+      <p>Na classificação da Morningstar, a Domino's tem um Wide Moat, ancorado na vantagem de custos do supply chain verticalmente integrado e reforçado pela marca líder, pela liderança digital e pela economia unitária. O ROIC muito acima do custo de capital, mantido há mais de uma década, comprova-o. O ponto a vigiar está no flanco que sempre foi o seu orgulho: a entrega. Com os agregadores a democratizar a logística, parte da vantagem histórica estreitou. Ainda assim, o supply chain, a marca, os dados e a densidade continuam difíceis de replicar, o que sustenta a durabilidade do fosso a um horizonte longo.</p>
+      <div class="verdict-row">
+        <div class="verdict-card"><div class="l">Classificação</div><div class="v">Wide Moat</div></div>
+        <div class="verdict-card"><div class="l">Tendência</div><div class="v">Estável</div></div>
+        <div class="verdict-card"><div class="l">Fonte principal</div><div class="v">Custo · Supply Chain</div></div>
+        <div class="verdict-card"><div class="l">Spread ROIC–WACC</div><div class="v">~+32 pp</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>Análise de Moat · Domino's Pizza, Inc. (NYSE: DPZ) · FY 2025</p>
+    <p style="margin-top:8px">Fontes: <a href="https://www.morningstar.com/stocks/xnys/dpz/quote" target="_blank">Morningstar DPZ</a> · <a href="https://www.gurufocus.com/term/roic/DPZ" target="_blank">GuruFocus ROIC</a> · <a href="https://ir.dominos.com/news-releases/news-release-details/dominos-pizzar-announces-fourth-quarter-and-fiscal-2025" target="_blank">DPZ FY 2025 Results</a> · <a href="https://secondmeasure.com/datapoints/dominos-nyse-dpz-growth-strategy-qsr-pizza-chain-market-share/" target="_blank">Pizza Market Share</a></p>
+    <p style="margin-top:14px;color:#5C6B77">Documento de apoio à análise fundamental. Não constitui recomendação de investimento.</p>
+  </div>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting){
+        e.target.classList.add('visible');
+        const counterEl = e.target.querySelector('[data-counter]');
+        if(counterEl && !counterEl.dataset.done){ animateCounter(counterEl); counterEl.dataset.done = 'true'; }
+        if(e.target.querySelector('#gaugeFill')){ setTimeout(() => e.target.querySelector('#gaugeFill').classList.add('animated'), 200); }
+      }
+    });
+  },{threshold:0.15});
+  document.querySelectorAll('.reveal,.gauge-card,.fortress-card,.pillar,.timeline-item,.risk-card,.conclusion-banner,.roic-callout,.chart-container').forEach(el => { el.classList.add('reveal'); observer.observe(el); });
+
+  function animateCounter(el){
+    const target = parseFloat(el.dataset.counter);
+    const decimals = parseInt(el.dataset.decimals || '0');
+    const unit = el.querySelector('.unit')?.outerHTML || '';
+    const duration = 1600; const start = performance.now();
+    const fmt = (n) => decimals===0 ? Math.round(n).toLocaleString('pt-PT') : n.toFixed(decimals);
+    function tick(now){
+      const progress = Math.min((now - start)/duration, 1);
+      const eased = 1 - Math.pow(1-progress, 3);
+      el.innerHTML = fmt(target * eased) + unit;
+      if(progress < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  Chart.defaults.color = '#8FA0AE';
+  Chart.defaults.font.family = "'Inter','Segoe UI',sans-serif";
+
+  new Chart(document.getElementById('roicChart'), {
+    type:'bar',
+    data:{
+      labels:['2021','2022','2023','2024','2025'],
+      datasets:[
+        {label:'ROIC aprox. (%)',data:[38,35,37,39,40],backgroundColor:'rgba(17,150,219,0.85)',borderColor:'#1196DB',borderWidth:2,borderRadius:8,barPercentage:0.65},
+        {label:'WACC estimado (%)',data:[7.5,7.8,8.2,8.3,8.0],backgroundColor:'rgba(227,24,55,0.7)',borderColor:'#E31837',borderWidth:2,borderRadius:8,barPercentage:0.65}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'bottom',labels:{padding:14,usePointStyle:true,pointStyle:'circle'}},
+        tooltip:{callbacks:{label:(ctx) => ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(1) + '%'}},
+        title:{display:true,text:'Histórico ROIC vs WACC (5 anos, aproximado)',color:'#EAF1F6',font:{size:14,weight:'600'},padding:{bottom:18}}
+      },
+      scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(255,255,255,0.06)'},ticks:{callback:(v) => v + '%'},beginAtZero:true,max:45}},
+      animation:{duration:1500,easing:'easeOutQuart'}
+    }
+  });
+</script>
+
+</body>
+</html>
